@@ -1,0 +1,60 @@
+- name: Update apt cache
+  apt:
+    update_cache: yes
+
+- name: Install Python 3 virtualenv package
+  apt:
+    name: python3-venv
+    state: present
+
+- name: Create a virtual environment
+  command: python3 -m venv /home/ubuntu/venv
+  become: true
+
+- name: Install boto3 using pip3 in the virtual environment
+  become: true
+  pip:
+    name: boto3
+    state: present
+    virtualenv: /home/ubuntu/venv
+
+- name: Install AWS CLI using pip3 in the virtual environment
+  become: true
+  pip:
+    name: awscli
+    state: latest
+    virtualenv: /home/ubuntu/venv
+
+# Install GPG key for Adoptium repository
+- name: Add Adoptium GPG key
+  shell: wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | sudo apt-key add -
+  become: true
+
+# Add Adoptium Temurin JDK repository
+- name: Add Adoptium Temurin JDK repository
+  shell: sudo add-apt-repository -y https://packages.adoptium.net/artifactory/deb
+  become: true
+
+# Update apt cache to include the new repository
+- name: Update apt cache after adding Adoptium repository
+  apt:
+    update_cache: yes
+  become: true
+
+# Install Temurin 21 JDK
+- name: Install JDK 21 Temurin
+  apt:
+    name: temurin-21-jdk
+    state: present
+    update_cache: yes
+  become: true
+
+# Set default java alternative to Temurin 21
+- name: Set default java alternative to Temurin 21
+  command: sudo update-alternatives --set java /usr/lib/jvm/temurin-21-jdk-amd64/bin/java
+  become: true
+
+# Set default javac alternative to Temurin 21
+- name: Set default javac alternative to Temurin 21
+  command: sudo update-alternatives --set javac /usr/lib/jvm/temurin-21-jdk-amd64/bin/javac
+  become: true

@@ -1,0 +1,35 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    
+- name: Add Adoptium GPG key
+  shell: wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | sudo apt-key add -
+  become: true
+
+# Add Adoptium Temurin JDK repository
+- name: Add Adoptium Temurin JDK repository
+  shell: sudo add-apt-repository -y https://packages.adoptium.net/artifactory/deb
+  become: true
+
+# Update apt cache to include the new repository
+- name: Update apt cache after adding Adoptium repository
+  apt:
+    update_cache: yes
+  become: true
+
+
+- name: Install JDK 21 Temurin
+  apt:
+    name: "temurin-21-jdk"
+    state: present
+    update_cache: yes
+
+- name: Set default java alternative to Temurin 21
+  command: sudo update-alternatives --set java /usr/lib/jvm/temurin-21-jdk-amd64/bin/java
+  become: true
+
+- name: Set default javac alternative to Temurin 21
+  command: sudo update-alternatives --set javac /usr/lib/jvm/temurin-21-jdk-amd64/bin/javac
+  become: true
+

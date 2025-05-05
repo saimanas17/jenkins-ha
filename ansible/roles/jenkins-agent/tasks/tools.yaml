@@ -1,0 +1,59 @@
+- name: Update apt cache
+  apt:
+    update_cache: yes
+
+- name: Install Python 3 virtualenv package
+  apt:
+    name: python3-venv
+    state: present
+
+- name: Create a virtual environment
+  command: python3 -m venv /home/ubuntu/venv
+  become: true
+
+- name: Install boto3 using pip3 in the virtual environment
+  become: true
+  pip:
+    name: boto3
+    state: present
+    virtualenv: /home/ubuntu/venv
+
+- name: Install AWS CLI using pip3 in the virtual environment
+  become: true
+  pip:
+    name: awscli
+    state: latest
+    virtualenv: /home/ubuntu/venv
+
+- name: Add HashiCorp GPG key
+  become: true
+  shell: "wget -qO- https://apt.releases.hashicorp.com/gpg | gpg --dearmor | sudo tee /usr/share/keyrings/hashicorp-archive-keyring.gpg"
+
+- name: Add HashiCorp APT repository
+  become: true
+  shell: "echo 'deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com {{ ansible_distribution_release }} main' | sudo tee /etc/apt/sources.list.d/hashicorp.list"
+
+- name: Update apt cache
+  become: true
+  become_method: sudo
+  apt:
+    update_cache: yes
+
+- name: Install Terraform
+  apt:
+    name: terraform
+    state: present
+
+- name: Install Ansible
+  become: true
+  become_method: sudo
+  apt:
+    name: ansible
+    state: present
+
+
+- name: Install Packer
+  apt:
+    name: packer
+    state: present
+
